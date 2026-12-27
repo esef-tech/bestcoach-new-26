@@ -10,6 +10,7 @@ type FirebaseAccount = {
   email?: string;
   displayName?: string;
   photoUrl?: string;
+  disabled?: boolean;
 };
 
 async function verifyFirebaseToken(idToken: string): Promise<FirebaseAccount | null> {
@@ -109,6 +110,44 @@ export const authOptions: NextAuthOptions = {
         };
       },
     }),
+    CredentialsProvider({
+      id: "tlp",
+      name: "TLP Google",
+      credentials: {
+        firebaseIdToken: { label: "Firebase ID token", type: "text" },
+      },
+      async authorize(credentials) {
+        const idToken = credentials?.firebaseIdToken;
+        if (!idToken) return null;
+
+        const account = await verifyFirebaseToken(idToken);
+        const email = account?.email?.trim().toLowerCase();
+        if (!account?.localId || !email || account.disabled) return null;
+
+        const username =
+          (account.displayName || email.split("@")[0]).trim() || "TLP Member";
+        const image = account.photoUrl ?? null;
+        const user = await db.tlpUser.upsert({
+          where: { email },
+          update: { username, image, role: "TLP_MEMBER" },
+          create: {
+            email,
+            username,
+            passwordHash: "",
+            image,
+            role: "TLP_MEMBER",
+          },
+        });
+
+        return {
+          id: user.id,
+          email: user.email,
+          name: user.username,
+          image: user.image ?? undefined,
+          role: user.role,
+        };
+      },
+    }),
   ],
   callbacks: {
     async jwt({ token, user, trigger }) {
@@ -117,6 +156,7 @@ export const authOptions: NextAuthOptions = {
         token.id = user.id;
         token.username = user.name ?? "";
         token.image = sessionImage(user.image);
+        token.role = user.role ?? "USER";
       }
       // When the client calls useSession().update(), re-sync from the DB
       // so username + picture changes are reflected in the session/JWT.
@@ -139,6 +179,7 @@ export const authOptions: NextAuthOptions = {
         (session.user as { username?: string }).username =
           (token.username as string) ?? "";
         session.user.image = sessionImage(token.image);
+        session.user.role = token.role ?? "USER";
       }
       return session;
     },

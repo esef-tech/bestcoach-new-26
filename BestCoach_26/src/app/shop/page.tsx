@@ -6,7 +6,7 @@ import { useSession } from "next-auth/react";
 import { AuthPromptDialog } from "@/components/bestcoach/auth-prompt";
 import Link from "next/link";
 import { toast } from "sonner";
-import { Loader2, Plus, CheckCircle2, XCircle, ShoppingBag } from "lucide-react";
+import { Loader2, Plus, CheckCircle2, XCircle, ShoppingBag, ShieldAlert, X} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -39,6 +39,9 @@ function ShopInner() {
   const [query, setQuery] = useState("");
   const [activeCat, setActiveCat] = useState<string>("All");
   const [authPromptOpen, setAuthPromptOpen] = useState(false); 
+   const restricted = params.get("restricted") === "1";
+  const [restrictedDismissed, setRestrictedDismissed] = useState(false);
+
 
   const handleAssistantAdd = (product: Product) => {
     if (!authenticated) {
@@ -125,6 +128,42 @@ function ShopInner() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 md:py-16">
+ {/* Restricted-access notice for TLP members */}
+      {restricted && !restrictedDismissed && (
+        <div
+          role="status"
+          className="mb-8 flex items-start gap-3 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900"
+        >
+          <ShieldAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+          <p className="flex-1">
+            Your account was signed in through{" "}
+            <span className="font-semibold">The Loyalty Project Platform</span>
+            , so only the{" "}
+            <Link href="/shop" className="font-semibold underline">
+              Shop
+            </Link>{" "}
+            and the{" "}
+            <Link href="/loyalty" className="font-semibold underline">
+              Loyalty Program
+            </Link>{" "}
+            pages are available with this login.
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              setRestrictedDismissed(true);
+              router.replace("/shop");
+            }}
+            aria-label="Dismiss notice"
+            className="rounded p-1 transition hover:bg-amber-100"
+          >
+            <X className="size-4" />
+          </button>
+        </div>
+      )}
+
+
+
       {/* Header */}
       <div className="mb-8 text-center">
         <Badge className="mb-3 bg-accent/20 text-accent-foreground">

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useTheme } from "@/components/theme-provider";
 import {
   Menu, Sun, Moon, ChevronDown, CalendarDays, Building2, Home, Music, Users,
@@ -42,9 +42,14 @@ const NAV_LINKS: { tKey: "home" | "community" | "shop"; href: string; icon: Luci
   { tKey: "community", href: "#events", icon: Users },
   { tKey: "shop", href: "/shop", icon: ShoppingBag },
 ];
+const TLP_NAV_LINKS = [
+  { label: "The Loyalty Project", href: "/loyalty" },
+  { label: "Shop", href: "/shop" },
+];
 
 export function Navbar() {
   const router = useRouter();
+  const pathname = usePathname();
   const { t, lang, setLang } = useLang();
   const { theme, setTheme } = useTheme();
   const [scrolled, setScrolled] = useState(false);
@@ -65,12 +70,26 @@ export function Navbar() {
   }, []);
 
   const authenticated = status === "authenticated" && !!session?.user;
-  const initials = (profileUsername || session?.user?.email || "U")
+  const isTlpMember = session?.user?.role === "TLP_MEMBER";
+  const isTlpPage =
+    pathname === "/shop" ||
+    pathname.startsWith("/shop/") ||
+    pathname === "/loyalty" ||
+    pathname.startsWith("/loyalty/");
+  const showTlpNavigation =
+    isTlpMember || (status === "loading" && isTlpPage);
+  const accountName = isTlpMember
+    ? session?.user?.username || "TLP Member"
+    : profileUsername;
+  const accountImage = isTlpMember
+    ? session?.user?.image ?? null
+    : profileImage;
+  const initials = (accountName || session?.user?.email || "U")
     .slice(0, 2)
     .toUpperCase();
 
   useEffect(() => {
-    if (!authenticated) return;
+    if (!authenticated || isTlpMember) return;
 
     let active = true;
     const loadProfile = async () => {
@@ -105,7 +124,12 @@ export function Navbar() {
       window.removeEventListener("focus", loadProfile);
       window.removeEventListener("profile-updated", handleProfileUpdated);
     };
-  }, [authenticated, session?.user?.image, session?.user?.username]);
+  }, [
+    authenticated,
+    isTlpMember,
+    session?.user?.image,
+    session?.user?.username,
+  ]);
 
   const toggleTheme = () => setTheme(theme === "dark" ? "light" : "dark");
 
@@ -149,26 +173,39 @@ export function Navbar() {
         aria-label="Main navigation"
       >
         <Link
-          href="/#home"
+          href={showTlpNavigation ? "/loyalty" : "/#home"}
           className="rounded-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-          aria-label="Bestcoach Music home"
+          aria-label={showTlpNavigation ? "The Loyalty Project" : "Bestcoach Music home"}
         >
           <Logo />
         </Link>
 
         {/* Desktop nav */}
         <ul className="hidden items-center gap-1 md:flex">
-          {NAV_LINKS.map((l) => (
-            <li key={t.nav[l.tKey]}>
-              <Link
-                href={l.href}
-                className="inline-flex items-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium text-foreground/80 hover:text-primary hover:bg-accent/30 transition-colors"
-              >
-                {t.nav[l.tKey]}
-              </Link>
-            </li>
-          ))}
+          {showTlpNavigation
+            ? TLP_NAV_LINKS.map((link) => (
+                <li key={link.href}>
+                  <Link
+                    href={link.href}
+                    className="inline-flex items-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium text-foreground/80 hover:text-primary hover:bg-accent/30 transition-colors"
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              ))
+            : NAV_LINKS.map((l) => (
+                <li key={t.nav[l.tKey]}>
+                  <Link
+                    href={l.href}
+                    className="inline-flex items-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium text-foreground/80 hover:text-primary hover:bg-accent/30 transition-colors"
+                  >
+                    {t.nav[l.tKey]}
+                  </Link>
+                </li>
+              ))}
 
+          {!showTlpNavigation && (
+            <>
           {/* Events dropdown */}
           <li>
             <DropdownMenu>
@@ -250,6 +287,8 @@ export function Navbar() {
               </DropdownMenuContent>
             </DropdownMenu>
           </li>
+            </>
+          )}
         </ul>
 
         {/* Right side */}
@@ -267,8 +306,10 @@ export function Navbar() {
               <Moon className="size-5" />
             )}
           </Button>
-          {authenticated && <NotificationBell />}
+          {authenticated && !isTlpMember && <NotificationBell />}
           <CartDrawer />
+          {!showTlpNavigation && (
+            <>
   {/* ===== Language dropdown (always visible) ===== */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -329,6 +370,9 @@ export function Navbar() {
           </DropdownMenu>
 
 
+            </>
+          )}
+
           {authenticated ? (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -337,10 +381,10 @@ export function Navbar() {
                   aria-label="Open account menu"
                 >
                   <Avatar className="h-7 w-7">
-                    {profileImage ? (
+                    {accountImage ? (
                       <img
-                        src={profileImage}
-                        alt={profileUsername || "user"}
+                        src={accountImage}
+                        alt={accountName || "user"}
                         className="h-full w-full rounded-full object-cover"
                       />
                     ) : (
@@ -350,7 +394,7 @@ export function Navbar() {
                     )}
                   </Avatar>
                   <span className="max-w-[120px] truncate text-sm font-medium text-foreground/90">
-                    {profileUsername || "Account"}
+                    {accountName || "Account"}
                   </span>
                   <ChevronDown className="size-3.5 text-muted-foreground" />
                 </button>
@@ -358,12 +402,14 @@ export function Navbar() {
               <DropdownMenuContent align="end" className="w-56">
                 <DropdownMenuLabel className="flex flex-col">
                   <span className="text-sm font-semibold">
-                    {profileUsername || "User"}
+                    {accountName || "User"}
                   </span>
                   <span className="truncate text-xs text-muted-foreground">
                     {session?.user?.email}
                   </span>
                 </DropdownMenuLabel>
+                {!isTlpMember && (
+                  <>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem asChild>
                   <Link href="/profile" className="flex items-center gap-2">
@@ -375,6 +421,8 @@ export function Navbar() {
                     <Settings className="size-4" /> Edit Profile
                   </Link>
                 </DropdownMenuItem>
+                  </>
+                )}
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
                   onClick={handleSignOut}
@@ -384,7 +432,7 @@ export function Navbar() {
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
-          ) : (
+          ) : !showTlpNavigation ? (
             <>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -405,14 +453,14 @@ export function Navbar() {
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>
-                  <Link href="/signin" className="flex items-center gap-2">
+                  <Link href="/signin/tlp" className="flex items-center gap-2">
                     <Award className="size-4 text-amber-500" /> {t.nav.tlpPlatform}
                   </Link>
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
             </>
-          )}
+          ) : null}
 
           {/* Mobile hamburger */}
           <Sheet>
@@ -433,6 +481,27 @@ export function Navbar() {
                 </SheetTitle>
               </SheetHeader>
               <nav className="flex flex-col gap-1 px-4" aria-label="Mobile">
+                {showTlpNavigation ? (
+                  <>
+                    <SheetClose asChild>
+                      <Link
+                        href="/loyalty"
+                        className="flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium hover:bg-accent/30"
+                      >
+                        <Award className="size-4" /> The Loyalty Project
+                      </Link>
+                    </SheetClose>
+                    <SheetClose asChild>
+                      <Link
+                        href="/shop"
+                        className="flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium hover:bg-accent/30"
+                      >
+                        <ShoppingBag className="size-4" /> Shop
+                      </Link>
+                    </SheetClose>
+                  </>
+                ) : (
+                  <>
                 <SheetClose asChild>
                   <Link
                     href="/#home"
@@ -520,16 +589,18 @@ export function Navbar() {
                       <Award className="size-3.5" />The Loyalty Project
                   </Link>
                 </SheetClose>
+                  </>
+                )}
               </nav>
               <div className="mt-auto flex flex-col gap-2 p-4">
                 {authenticated ? (
                   <>
                     <div className="mb-2 flex items-center gap-3 rounded-lg bg-accent/20 p-3">
                       <Avatar className="h-10 w-10">
-                        {profileImage ? (
+                        {accountImage ? (
                           <img
-                            src={profileImage}
-                            alt={profileUsername || "user"}
+                            src={accountImage}
+                            alt={accountName || "user"}
                             className="h-full w-full rounded-full object-cover"
                           />
                         ) : (
@@ -540,20 +611,22 @@ export function Navbar() {
                       </Avatar>
                       <div className="min-w-0">
                         <div className="truncate text-sm font-semibold">
-                          {profileUsername || "User"}
+                          {accountName || "User"}
                         </div>
                         <div className="truncate text-xs text-muted-foreground">
                           {session?.user?.email}
                         </div>
                       </div>
                     </div>
-                    <SheetClose asChild>
-                      <Button asChild variant="outline" className="h-11 w-full">
-                        <Link href="/profile">
-                          <UserRound className="size-4" /> My Profile
-                        </Link>
-                      </Button>
-                    </SheetClose>
+                    {!isTlpMember && (
+                      <SheetClose asChild>
+                        <Button asChild variant="outline" className="h-11 w-full">
+                          <Link href="/profile">
+                            <UserRound className="size-4" /> My Profile
+                          </Link>
+                        </Button>
+                      </SheetClose>
+                    )}
                     <Button
                       onClick={handleSignOut}
                       className="h-11 w-full bg-red-600 text-white hover:bg-red-700"
@@ -561,7 +634,7 @@ export function Navbar() {
                       <LogOut className="size-4" /> Log out
                     </Button>
                   </>
-                ) : (
+                ) : !showTlpNavigation ? (
                   <>
                      <SheetClose asChild>
                     <Button asChild className="h-11 w-full rounded-full bg-[#00394f] text-white hover:bg-[#00293a]">
@@ -569,7 +642,9 @@ export function Navbar() {
                     </Button>
                   </SheetClose>
                   </>
-                )}
+                ) : null}
+                {!showTlpNavigation && (
+                  <>
                                 {/* Support section */}
                 <p className="mt-3 px-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t.nav.support}</p>
                 <SheetClose asChild><Link href="/help" className="flex items-center gap-3 rounded-md px-3 py-2.5 text-sm hover:bg-accent/30"><HelpCircle className="size-4" /> {t.nav.helpCenter}</Link></SheetClose>
@@ -579,7 +654,7 @@ export function Navbar() {
                 {/* Login section */}
                 <p className="mt-3 px-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t.nav.loginToAccess}</p>
                 <SheetClose asChild><Link href="/signin" className="flex items-center gap-3 rounded-md px-3 py-2.5 text-sm hover:bg-accent/30"><Music className="size-4 text-amber-500" /> {t.nav.bestcoachPlatform}</Link></SheetClose>
-                <SheetClose asChild><Link href="/signin" className="flex items-center gap-3 rounded-md px-3 py-2.5 text-sm hover:bg-accent/30"><Award className="size-4 text-amber-500" /> {t.nav.tlpPlatform}</Link></SheetClose>
+                <SheetClose asChild><Link href="/signin/tlp" className="flex items-center gap-3 rounded-md px-3 py-2.5 text-sm hover:bg-accent/30"><Award className="size-4 text-amber-500" /> {t.nav.tlpPlatform}</Link></SheetClose>
 
                 {/* Language grid */}
                 <p className="mt-3 px-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Language</p>
@@ -591,6 +666,8 @@ export function Navbar() {
                     </button>
                   ))}
                 </div>
+                  </>
+                )}
               </div>
             </SheetContent>
           </Sheet>

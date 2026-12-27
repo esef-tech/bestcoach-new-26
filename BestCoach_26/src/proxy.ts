@@ -1,24 +1,58 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import { getToken } from "next-auth/jwt";
 
 const MAX_SESSION_COOKIE_SIZE = 8192;
+const TLP_PAGES = ["/shop", "/loyalty"];
+const SESSION_COOKIE_NAMES = [
+  "next-auth.session-token",
+  "__Secure-next-auth.session-token",
+];
 
-export function proxy(request: NextRequest) {
-  const cookieNames = [
-    "next-auth.session-token",
-    "__Secure-next-auth.session-token",
-  ];
-  const oversizedCookie = cookieNames.find(
-    (name) => (request.cookies.get(name)?.value.length ?? 0) > MAX_SESSION_COOKIE_SIZE
+export default async function proxy(req: NextRequest) {
+  const oversizedCookie = SESSION_COOKIE_NAMES.find(
+    (name) =>
+      (req.cookies.get(name)?.value.length ?? 0) > MAX_SESSION_COOKIE_SIZE
   );
 
-  if (!oversizedCookie) return NextResponse.next();
+  if (oversizedCookie) {
+    const response = NextResponse.redirect(
+      new URL("/signin?session=reset", req.url)
+    );
+    SESSION_COOKIE_NAMES.forEach((name) => response.cookies.delete(name));
+    return response;
+  }
 
-  const response = NextResponse.redirect(new URL("/signin?session=reset", request.url));
-  cookieNames.forEach((name) => response.cookies.delete(name));
-  return response;
+  const token = await getToken({
+    req,
+    secret: process.env.NEXTAUTH_SECRET,
+  });
+  const { pathname } = req.nextUrl;
+
+  const isTlpPage = TLP_PAGES.some(
+    (page) => pathname === page || pathname.startsWith(`${page}/`)
+  );
+
+  if (token?.role === "TLP_MEMBER" && !isTlpPage) {
+    const url = req.nextUrl.clone();
+    url.pathname = "/loyalty";
+    url.search = "";
+    return NextResponse.redirect(url);
+  }
+
+  if (!token && isTlpPage) {
+    const url = req.nextUrl.clone();
+    url.pathname = "/signin/tlp";
+    url.search = "";
+    return NextResponse.redirect(url);
+  }
+  return NextResponse.next();
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
+  // Run on all page requests except Next.js internals, API routes and
+  // static files.
+  matcher: [
+    "/((?!api|_next/static|_next/image|favicon.ico|robots.txt|sitemap.xml|.*\\.(?:png|jpg|jpeg|gif|svg|webp|ico|mp4|webm|js|css|map|woff|woff2|ttf)$).*)",
+  ],
 };
