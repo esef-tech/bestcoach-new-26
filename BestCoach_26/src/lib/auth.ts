@@ -3,7 +3,7 @@ import CredentialsProvider from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
 import { randomUUID } from "crypto";
 import { db } from "@/lib/db";
-import { firebaseConfig } from "@/lib/firebase-config";
+import { getFirebaseServerConfig } from "@/lib/firebase-server-config";
 
 type FirebaseAccount = {
   localId: string;
@@ -14,7 +14,7 @@ type FirebaseAccount = {
 };
 
 async function verifyFirebaseToken(idToken: string): Promise<FirebaseAccount | null> {
-  const apiKey = firebaseConfig.apiKey;
+  const apiKey = getFirebaseServerConfig().apiKey;
   if (!apiKey) return null;
 
   const response = await fetch(

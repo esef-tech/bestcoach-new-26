@@ -12,7 +12,7 @@ import {
 } from "firebase/auth";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
-import { auth, firebaseConfigured } from "@/lib/firebase";
+import { getFirebaseAuth } from "@/lib/firebase";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -89,14 +89,18 @@ export default function SignInPage() {
   };
 
   const handleSocialSignIn = async (provider: "google" | "microsoft") => {
-    if (!firebaseConfigured || !auth) {
-      setError("Firebase authentication is not configured.");
-      return;
-    }
-
     setSocialLoading(provider);
     setError("");
     try {
+      const auth = await getFirebaseAuth();
+      if (!auth) {
+        const message =
+          "Firebase is not configured in this environment. Add the NEXT_PUBLIC_FIREBASE_* variables from your existing Firebase config to enable Google sign-in.";
+        setError(message);
+        toast.error(message);
+        return;
+      }
+
       const authProvider = provider === "google"
         ? new GoogleAuthProvider()
         : new OAuthProvider("microsoft.com");
