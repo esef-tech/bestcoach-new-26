@@ -13,7 +13,7 @@ import {
   getAdditionalUserInfo,
   signInWithPopup,
 } from "firebase/auth";
-import { auth, firebaseConfigured } from "@/lib/firebase";
+import { auth, firebaseAuthConfigured } from "@/lib/firebase";
 
 export type TlpSignInResult = {
   ok: boolean;
@@ -56,7 +56,7 @@ export function friendlyTlpAuthError(code: string): string {
 export async function tlpGoogleSignIn(
   loginHint?: string
 ): Promise<TlpSignInResult> {
-  if (!firebaseConfigured || !auth) {
+  if (!firebaseAuthConfigured || !auth) {
     return {
       ok: false,
       code: "not-configured",

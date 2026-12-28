@@ -4,6 +4,12 @@ import { getFirestore, type Firestore } from "firebase/firestore";
 import { getStorage, type FirebaseStorage } from "firebase/storage";
 import { firebaseConfig } from "@/lib/firebase-config";
 
+export const firebaseAuthConfigured = [
+  firebaseConfig.apiKey,
+  firebaseConfig.authDomain,
+  firebaseConfig.projectId,
+].every(Boolean);
+
 export const firebaseConfigured = [
   firebaseConfig.apiKey,
   firebaseConfig.authDomain,
@@ -13,18 +19,18 @@ export const firebaseConfigured = [
   firebaseConfig.appId,
 ].every(Boolean);
 const isBrowser = typeof window !== "undefined";
-const app = firebaseConfigured
+const app = firebaseAuthConfigured
   ? getApps().length > 0
     ? getApp()
     : initializeApp(firebaseConfig)
   : null;
 
-export const auth: Auth = isBrowser && app
+export const auth: Auth = isBrowser && app && firebaseAuthConfigured
   ? getAuth(app)
   : (null as unknown as Auth);
-export const db: Firestore = isBrowser && app
+export const db: Firestore = isBrowser && app && firebaseConfigured
   ? getFirestore(app)
   : (null as unknown as Firestore);
-export const storage: FirebaseStorage | null = isBrowser && app
+export const storage: FirebaseStorage | null = isBrowser && app && firebaseConfigured
   ? getStorage(app)
   : null;
