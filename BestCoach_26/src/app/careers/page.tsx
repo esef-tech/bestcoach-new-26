@@ -231,7 +231,7 @@ export default function CareersPage() {
     const firebaseUser = firebaseAuth.currentUser;
     if (!firebaseUser) {
       toast.error(
-        "Use Google or Microsoft sign-in to upload application files. Your account must be signed in with Firebase."
+        "Use Microsoft sign-in to upload application files. Your account must be signed in with Firebase."
       );
       return;
     }

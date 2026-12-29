@@ -4,6 +4,7 @@ import { getToken } from "next-auth/jwt";
 
 const MAX_SESSION_COOKIE_SIZE = 8192;
 const TLP_PAGES = ["/shop", "/loyalty"];
+const TLP_AUTH_REQUIRED_PAGES = ["/loyalty"];
 const SESSION_COOKIE_NAMES = [
   "next-auth.session-token",
   "__Secure-next-auth.session-token",
@@ -32,6 +33,9 @@ export default async function proxy(req: NextRequest) {
   const isTlpPage = TLP_PAGES.some(
     (page) => pathname === page || pathname.startsWith(`${page}/`)
   );
+  const isTlpAuthRequiredPage = TLP_AUTH_REQUIRED_PAGES.some(
+    (page) => pathname === page || pathname.startsWith(`${page}/`)
+  );
   const isTlpMemberAllowedPage = pathname === "/" || isTlpPage;
 
   if (token?.role === "TLP_MEMBER" && !isTlpMemberAllowedPage) {
@@ -41,7 +45,7 @@ export default async function proxy(req: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  if (!token && isTlpPage) {
+  if (!token && isTlpAuthRequiredPage) {
     const url = req.nextUrl.clone();
     url.pathname = "/signin/tlp";
     url.search = "";

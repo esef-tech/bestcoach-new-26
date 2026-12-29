@@ -16,8 +16,6 @@ export default function TlpSignInPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  // Already signed in (TLP Google or otherwise)? Go straight to the
-  // Loyalty Program home instead of showing the sign-in form again.
   useEffect(() => {
     if (status === "authenticated") {
       router.replace("/loyalty");
@@ -27,17 +25,17 @@ export default function TlpSignInPage() {
   const handleContinue = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
-    const trimmed = email.trim();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
+    const normalizedEmail = email.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
       setError("Please enter a valid email address.");
       return;
     }
 
     setLoading(true);
     try {
-      const result = await tlpGoogleSignIn(trimmed);
+      const result = await tlpGoogleSignIn(normalizedEmail);
       if (!result.ok) {
-        const message = result.message || "Could not start Google sign-in.";
+        const message = result.message || "Could not start sign-in.";
         setError(message);
         toast.error(message);
         return;
@@ -52,9 +50,7 @@ export default function TlpSignInPage() {
       router.refresh();
     } catch (err) {
       const message =
-        err instanceof Error
-          ? err.message
-          : "Could not start Google sign-in.";
+        err instanceof Error ? err.message : "Could not start sign-in.";
       setError(message);
       toast.error(message);
     } finally {
@@ -92,7 +88,7 @@ export default function TlpSignInPage() {
           Welcome
         </h1>
         <p className="mt-2 text-center text-sm text-[#42526e]">
-          Sign in to The Loyalty Project Platform with your Google account.
+          Enter your email, then continue with your Google account.
         </p>
 
         {/* Inline error / configuration notice */}
@@ -122,13 +118,9 @@ export default function TlpSignInPage() {
               placeholder="you@example.com"
               required
               autoComplete="email"
-              aria-describedby="tlp-email-hint"
               className="h-[60px] w-full rounded border-2 border-[#0263e0] px-4 text-lg text-[#121c2d] placeholder-[#8891a2] outline-none transition focus:border-[#0263e0] focus:ring-2 focus:ring-[#0263e0]/20"
             />
           </div>
-          <p id="tlp-email-hint" className="mt-2 px-1 text-xs text-[#8891a2]">
-            Clicking Continue opens the Google sign-in window.
-          </p>
           <div className="mt-7 flex justify-center">
             <button
               type="submit"
@@ -141,13 +133,7 @@ export default function TlpSignInPage() {
           </div>
         </form>
 
-        <div className="mt-9 flex items-center gap-4">
-          <span className="h-px flex-1 bg-[#d0d5dd]" />
-          <span className="text-sm text-[#42526e]">or</span>
-          <span className="h-px flex-1 bg-[#d0d5dd]" />
-        </div>
-
-        <div className="mt-7 text-center">
+        <div className="mt-9 text-center">
           <Link
             href="/tlp-signup/tlp"
             className="text-base font-semibold text-[#0263e0] transition hover:underline"

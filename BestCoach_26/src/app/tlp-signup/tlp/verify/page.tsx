@@ -90,7 +90,7 @@ function VerifyInner() {
       });
       if (signInRes?.error) {
         setError(
-          "Your email is verified, but signing you in failed. Please login again — it will work with your email and Google."
+          "Your email is verified, but signing you in failed. Please log in with your email and password."
         );
         setLoading(false);
         return;
