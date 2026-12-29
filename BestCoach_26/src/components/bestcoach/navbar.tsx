@@ -474,13 +474,19 @@ export function Navbar() {
                 <Menu className="size-5" />
               </Button>
             </SheetTrigger>
-            <SheetContent side="right" className="w-[300px] sm:max-w-[340px]">
-              <SheetHeader>
+            <SheetContent
+              side="right"
+              className="h-dvh max-h-dvh min-h-0 w-[300px] overflow-hidden sm:max-w-[340px]"
+            >
+              <SheetHeader className="shrink-0">
                 <SheetTitle className="text-left">
                   <Logo />
                 </SheetTitle>
               </SheetHeader>
-              <nav className="flex flex-col gap-1 px-4" aria-label="Mobile">
+              <nav
+                className="min-h-0 flex-1 touch-pan-y overflow-y-auto overscroll-contain px-4 pb-4"
+                aria-label="Mobile"
+              >
                 {showTlpNavigation ? (
                   <>
                     <SheetClose asChild>
@@ -591,8 +597,60 @@ export function Navbar() {
                 </SheetClose>
                   </>
                 )}
+                {!showTlpNavigation && (
+                  <>
+                    <p className="mt-3 px-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                      {t.nav.support}
+                    </p>
+                    <SheetClose asChild>
+                      <Link href="/help" className="flex items-center gap-3 rounded-md px-3 py-2.5 text-sm hover:bg-accent/30">
+                        <HelpCircle className="size-4" /> {t.nav.helpCenter}
+                      </Link>
+                    </SheetClose>
+                    <SheetClose asChild>
+                      <Link href="/#programs" className="flex items-center gap-3 rounded-md px-3 py-2.5 text-sm hover:bg-accent/30">
+                        <CreditCard className="size-4" /> {t.nav.subscriptionPlans}
+                      </Link>
+                    </SheetClose>
+                    <SheetClose asChild>
+                      <Link href="/#contact" className="flex items-center gap-3 rounded-md px-3 py-2.5 text-sm hover:bg-accent/30">
+                        <Handshake className="size-4" /> {t.nav.partnerSolutions}
+                      </Link>
+                    </SheetClose>
+
+                    <p className="mt-3 px-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                      {t.nav.loginToAccess}
+                    </p>
+                    <SheetClose asChild>
+                      <Link href="/signin" className="flex items-center gap-3 rounded-md px-3 py-2.5 text-sm hover:bg-accent/30">
+                        <Music className="size-4 text-amber-500" /> {t.nav.bestcoachPlatform}
+                      </Link>
+                    </SheetClose>
+                    <SheetClose asChild>
+                      <Link href="/signin/tlp" className="flex items-center gap-3 rounded-md px-3 py-2.5 text-sm hover:bg-accent/30">
+                        <Award className="size-4 text-amber-500" /> {t.nav.tlpPlatform}
+                      </Link>
+                    </SheetClose>
+
+                    <p className="mt-3 px-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                      Language
+                    </p>
+                    <div className="grid grid-cols-2 gap-1 px-2 py-1">
+                      {LANG_CODES.map((code) => (
+                        <button
+                          key={code}
+                          onClick={() => setLang(code)}
+                          className={`flex items-center justify-between rounded-md px-2 py-1.5 text-xs font-medium transition ${lang === code ? "bg-[#00394f] text-white" : "hover:bg-accent/30"}`}
+                        >
+                          {LANG_LABELS[code]}
+                          {lang === code && <Check className="size-3" />}
+                        </button>
+                      ))}
+                    </div>
+                  </>
+                )}
               </nav>
-              <div className="mt-auto flex flex-col gap-2 p-4">
+              <div className="mt-auto flex shrink-0 flex-col gap-2 border-t bg-background p-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
                 {authenticated ? (
                   <>
                     <div className="mb-2 flex items-center gap-3 rounded-lg bg-accent/20 p-3">
@@ -627,47 +685,24 @@ export function Navbar() {
                         </Button>
                       </SheetClose>
                     )}
-                    <Button
-                      onClick={handleSignOut}
-                      className="h-11 w-full bg-red-600 text-white hover:bg-red-700"
-                    >
-                      <LogOut className="size-4" /> Log out
-                    </Button>
+                    <SheetClose asChild>
+                      <Button
+                        onClick={handleSignOut}
+                        className="h-11 w-full bg-red-600 text-white hover:bg-red-700"
+                      >
+                        <LogOut className="size-4" /> Log out
+                      </Button>
+                    </SheetClose>
                   </>
                 ) : !showTlpNavigation ? (
                   <>
-                     <SheetClose asChild>
-                    <Button asChild className="h-11 w-full rounded-full bg-[#00394f] text-white hover:bg-[#00293a]">
-                      <Link href="/signin"><LogIn className="size-4" /> {t.nav.login}</Link>
-                    </Button>
-                  </SheetClose>
+                    <SheetClose asChild>
+                      <Button asChild className="h-11 w-full rounded-full bg-[#00394f] text-white hover:bg-[#00293a]">
+                        <Link href="/signin"><LogIn className="size-4" /> {t.nav.login}</Link>
+                      </Button>
+                    </SheetClose>
                   </>
                 ) : null}
-                {!showTlpNavigation && (
-                  <>
-                                {/* Support section */}
-                <p className="mt-3 px-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t.nav.support}</p>
-                <SheetClose asChild><Link href="/help" className="flex items-center gap-3 rounded-md px-3 py-2.5 text-sm hover:bg-accent/30"><HelpCircle className="size-4" /> {t.nav.helpCenter}</Link></SheetClose>
-                <SheetClose asChild><Link href="/#programs" className="flex items-center gap-3 rounded-md px-3 py-2.5 text-sm hover:bg-accent/30"><CreditCard className="size-4" /> {t.nav.subscriptionPlans}</Link></SheetClose>
-                <SheetClose asChild><Link href="/#contact" className="flex items-center gap-3 rounded-md px-3 py-2.5 text-sm hover:bg-accent/30"><Handshake className="size-4" /> {t.nav.partnerSolutions}</Link></SheetClose>
-
-                {/* Login section */}
-                <p className="mt-3 px-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t.nav.loginToAccess}</p>
-                <SheetClose asChild><Link href="/signin" className="flex items-center gap-3 rounded-md px-3 py-2.5 text-sm hover:bg-accent/30"><Music className="size-4 text-amber-500" /> {t.nav.bestcoachPlatform}</Link></SheetClose>
-                <SheetClose asChild><Link href="/signin/tlp" className="flex items-center gap-3 rounded-md px-3 py-2.5 text-sm hover:bg-accent/30"><Award className="size-4 text-amber-500" /> {t.nav.tlpPlatform}</Link></SheetClose>
-
-                {/* Language grid */}
-                <p className="mt-3 px-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Language</p>
-                <div className="grid grid-cols-2 gap-1 px-2 py-1">
-                  {LANG_CODES.map((code) => (
-                    <button key={code} onClick={() => setLang(code)} className={`flex items-center justify-between rounded-md px-2 py-1.5 text-xs font-medium transition ${lang === code ? "bg-[#00394f] text-white" : "hover:bg-accent/30"}`}>
-                      {LANG_LABELS[code]}
-                      {lang === code && <Check className="size-3" />}
-                    </button>
-                  ))}
-                </div>
-                  </>
-                )}
               </div>
             </SheetContent>
           </Sheet>
