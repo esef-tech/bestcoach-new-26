@@ -1,5 +1,7 @@
 // Team data for Bestcoach Music — executives + hero gallery slides.
 
+import { contactInfo } from "@/lib/data";
+
 export type TeamMember = {
   id: string;
   name: string;
@@ -38,7 +40,7 @@ export const teamHeroSlides: HeroSlide[] = [
     badge: "Join the movement",
     heading: "The Singers Sanctuary & Music Mentorship",
     sub: "Flagship events that bring our community together, season after season.",
-    cta: { label: "See events", href: "/#events" },
+    cta: { label: "See events", href: contactInfo.linktree },
   },
   {
     image: "https://bestcoach-front.vercel.app/static/media/playing.a2f59faf3b34c5c9aed4.webp",

@@ -1,15 +1,12 @@
 import { motion } from "framer-motion";
 import {
-  Sparkles,
   Target,
-  History,
   Users,
   Heart,
   BadgeCheck,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent } from "@/components/ui/card";
-import { timeline, metrics } from "@/lib/data";
+import { metrics } from "@/lib/data";
 
 export function About() {
   return (
@@ -59,42 +56,6 @@ export function About() {
             location for learning music.
           </p>
         </motion.div>
-
-        {/* History */}
-        <div className="mt-16">
-          <motion.div
-            className="mb-6 flex items-center gap-2"
-            initial={{ opacity: 0, y: 12 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-60px" }}
-            transition={{ duration: 0.4 }}
-          >
-            <History className="size-5 text-accent" />
-            <h3 className="text-2xl font-bold text-foreground sm:text-3xl">
-              Our History
-            </h3>
-          </motion.div>
-          <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {timeline.map((item, i) => (
-              <motion.li
-                key={item.year}
-                initial={{ opacity: 0, y: 16 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-50px" }}
-                transition={{ duration: 0.4, delay: (i % 3) * 0.08 }}
-              >
-                <Card className="h-full hover:shadow-md transition-shadow">
-                  <CardContent className="flex flex-col gap-2 p-5">
-                    <span className="text-3xl font-extrabold text-amber-accent">
-                      {item.year}
-                    </span>
-                    <p className="text-sm text-muted-foreground">{item.desc}</p>
-                  </CardContent>
-                </Card>
-              </motion.li>
-            ))}
-          </ul>
-        </div>
 
         {/* Founder story */}
         <motion.div

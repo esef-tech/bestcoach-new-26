@@ -149,7 +149,7 @@ export default function TlpSignInPage() {
 
         <div className="mt-7 text-center">
           <Link
-            href="/signup"
+            href="/tlp-signup/tlp"
             className="text-base font-semibold text-[#0263e0] transition hover:underline"
           >
             Create an account for free

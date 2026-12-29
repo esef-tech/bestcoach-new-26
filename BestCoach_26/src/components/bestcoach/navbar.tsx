@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useTheme } from "@/components/theme-provider";
 import {
-  Menu, Sun, Moon, ChevronDown, CalendarDays, Building2, Home, Music, Users,
+  Menu, Sun, Moon, ChevronDown, Building2, Home, Music, Users,
   Info, Phone, LogOut, UserRound, Settings, ShoppingBag, Briefcase, Heart, Award,
   Globe, LifeBuoy, LogIn, Check, Handshake, HelpCircle, CreditCard, 
   type LucideIcon,
@@ -34,15 +34,15 @@ import {
 import { Logo } from "./logo";
 import {CartDrawer } from "./cart-drawer";
 import { NotificationBell } from "./notification-bell";
-import { events } from "@/lib/data";
 
 const TEAM_PAGE_HREF = "/team";
 const NAV_LINKS: { tKey: "home" | "community" | "shop"; href: string; icon: LucideIcon }[] = [
-  { tKey: "home", href: "#home", icon: Home },
-  { tKey: "community", href: "#events", icon: Users },
+  { tKey: "home", href: "/#home", icon: Home },
+  { tKey: "community", href: "/#about", icon: Users },
   { tKey: "shop", href: "/shop", icon: ShoppingBag },
 ];
 const TLP_NAV_LINKS = [
+  { label: "Home", href: "/#home" },
   { label: "The Loyalty Project", href: "/loyalty" },
   { label: "Shop", href: "/shop" },
 ];
@@ -206,34 +206,6 @@ export function Navbar() {
 
           {!showTlpNavigation && (
             <>
-          {/* Events dropdown */}
-          <li>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <button className="inline-flex items-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium text-foreground/80 hover:text-primary hover:bg-accent/30 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                  Events
-                  <ChevronDown className="size-3.5" />
-                </button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuLabel className="flex items-center gap-2 text-xs">
-                  <CalendarDays className="size-3.5" /> Flagship Events
-                </DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                {events.map((ev) => (
-                  <DropdownMenuItem asChild key={ev.id}>
-                    <Link href="/#events" className="flex-col items-start">
-                      <span className="font-medium">{ev.title}</span>
-                      <span className="text-xs text-muted-foreground">
-                        Code: {ev.short}
-                      </span>
-                    </Link>
-                  </DropdownMenuItem>
-                ))}
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </li>
-
           {/* Company dropdown */}
           <li>
             <DropdownMenu>
@@ -352,7 +324,7 @@ export function Navbar() {
               </DropdownMenuLabel>
               <DropdownMenuSeparator />
               <DropdownMenuItem asChild>
-                <Link href="/help" className="flex items-center gap-2">
+                <Link href="/#contact" className="flex items-center gap-2">
                   <HelpCircle className="size-4" /> {t.nav.helpCenter}
                 </Link>
               </DropdownMenuItem>
@@ -491,6 +463,14 @@ export function Navbar() {
                   <>
                     <SheetClose asChild>
                       <Link
+                        href="/#home"
+                        className="flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium hover:bg-accent/30"
+                      >
+                        <Home className="size-4" /> Home
+                      </Link>
+                    </SheetClose>
+                    <SheetClose asChild>
+                      <Link
                         href="/loyalty"
                         className="flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium hover:bg-accent/30"
                       >
@@ -518,7 +498,7 @@ export function Navbar() {
                 </SheetClose>
                 <SheetClose asChild>
                   <Link
-                    href="/#events"
+                    href="/#about"
                     className="flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium hover:bg-accent/30"
                   >
                     <Users className="size-4" /> Community
@@ -533,23 +513,6 @@ export function Navbar() {
                     <ShoppingBag className="size-4" /> Shop
                   </Link>
                 </SheetClose>
-
-                <p className="mt-2 px-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                  Events
-                </p>
-                {events.map((ev) => (
-                  <SheetClose asChild key={ev.id}>
-                    <Link
-                      href="/#events"
-                      className="flex flex-col rounded-md px-3 py-2 text-sm hover:bg-accent/30"
-                    >
-                      <span className="font-medium">{ev.title}</span>
-                      <span className="text-xs text-muted-foreground">
-                        Code: {ev.short}
-                      </span>
-                    </Link>
-                  </SheetClose>
-                ))}
 
                 <p className="mt-2 px-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                   Company
@@ -603,7 +566,7 @@ export function Navbar() {
                       {t.nav.support}
                     </p>
                     <SheetClose asChild>
-                      <Link href="/help" className="flex items-center gap-3 rounded-md px-3 py-2.5 text-sm hover:bg-accent/30">
+                      <Link href="/#contact" className="flex items-center gap-3 rounded-md px-3 py-2.5 text-sm hover:bg-accent/30">
                         <HelpCircle className="size-4" /> {t.nav.helpCenter}
                       </Link>
                     </SheetClose>

@@ -37,14 +37,14 @@ function WhatsAppIcon({ className }: { className?: string }) {
 }
 
 const QUICK_LINKS: { label: string; href: string; external?: boolean }[] = [
-  { label: "Home", href: "#home" },
-  { label: "About Us", href: "#about" },
-  { label: "Our Services", href: "#services" },
-  { label: "Contact Us", href: "#contact" },
-  { label: "FAQ's", href: "#contact" },
-  { label: "Help", href: "#contact" },
-  { label: "Terms of Use", href: "#home" },
-  { label: "Privacy Policy", href: "#home" },
+  { label: "Home", href: "/#home" },
+  { label: "About Us", href: "/#about" },
+  { label: "Our Services", href: "/#services" },
+  { label: "Contact Us", href: "/#contact" },
+  { label: "FAQ's", href: "/#contact" },
+  { label: "Help", href: "/#contact" },
+  { label: "Terms of Use", href: "/#home" },
+  { label: "Privacy Policy", href: "/#home" },
 ];
 
 const SOCIALS = [

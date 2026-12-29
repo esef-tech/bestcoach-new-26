@@ -20,7 +20,7 @@ export function useAuthenticationPrompt() {
       <AuthPromptDialog
         open={promptOpen}
         onOpenChange={setPromptOpen}
-        message="Sign in or create an account to continue."
+        message="Log in to continue."
       />
     ),
   };

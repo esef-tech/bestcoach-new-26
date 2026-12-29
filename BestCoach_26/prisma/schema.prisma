@@ -179,3 +179,19 @@ model TlpUser {
 
   @@map("TLPUser")
 }
+model TlpSignUpUser {
+  id                   String    @id @default(cuid())
+  email                String    @unique
+  username             String
+  passwordHash         String
+  image                String?
+  role                 String    @default("USER")
+  emailVerified        Boolean   @default(false)
+  verificationCode     String?
+  verificationExpires  DateTime?
+  verificationAttempts Int       @default(0)
+  loginToken           String?
+  loginTokenExpires    DateTime?
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+}

@@ -32,8 +32,9 @@ export default async function proxy(req: NextRequest) {
   const isTlpPage = TLP_PAGES.some(
     (page) => pathname === page || pathname.startsWith(`${page}/`)
   );
+  const isTlpMemberAllowedPage = pathname === "/" || isTlpPage;
 
-  if (token?.role === "TLP_MEMBER" && !isTlpPage) {
+  if (token?.role === "TLP_MEMBER" && !isTlpMemberAllowedPage) {
     const url = req.nextUrl.clone();
     url.pathname = "/loyalty";
     url.search = "";

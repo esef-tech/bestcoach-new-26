@@ -6,7 +6,6 @@ import { Hero } from "@/components/bestcoach/hero";
 import { Programs } from "@/components/bestcoach/programs";
 import { Services } from "@/components/bestcoach/services";
 import { About } from "@/components/bestcoach/about";
-import { Events } from "@/components/bestcoach/events";
 import { Loyalty } from "@/components/bestcoach/loyalty";
 import { Register } from "@/components/bestcoach/register";
 import { Contact } from "@/components/bestcoach/contact";
@@ -24,7 +23,6 @@ export default function Home() {
         <Programs />
         <Services />
         <About />
-        <Events />
         <Register />
         <Contact />
       </main>

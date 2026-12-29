@@ -111,6 +111,63 @@ export const authOptions: NextAuthOptions = {
       },
     }),
     CredentialsProvider({
+      id: "tlp-email",
+      name: "TLP Email Verification",
+      credentials: {
+        tlpLoginToken: { label: "One-time TLP login token", type: "text" },
+      },
+      async authorize(credentials) {
+        const presentedToken = credentials?.tlpLoginToken;
+        const separator = presentedToken?.indexOf(".") ?? -1;
+        if (
+          !presentedToken ||
+          separator <= 0 ||
+          separator === presentedToken.length - 1
+        ) {
+          return null;
+        }
+
+        const userId = presentedToken.slice(0, separator);
+        const secret = presentedToken.slice(separator + 1);
+        const user = await db.tlpSignUpUser.findUnique({
+          where: { id: userId },
+        });
+        const now = new Date();
+        if (
+          !user ||
+          user.role !== "TLP_MEMBER" ||
+          !user.emailVerified ||
+          !user.loginToken ||
+          !user.loginTokenExpires ||
+          user.loginTokenExpires <= now
+        ) {
+          return null;
+        }
+
+        const matches = await bcrypt.compare(secret, user.loginToken);
+        if (!matches) return null;
+
+        const consumed = await db.tlpSignUpUser.updateMany({
+          where: {
+            id: user.id,
+            emailVerified: true,
+            loginToken: user.loginToken,
+            loginTokenExpires: { gt: now },
+          },
+          data: { loginToken: null, loginTokenExpires: null },
+        });
+        if (consumed.count !== 1) return null;
+
+        return {
+          id: user.id,
+          email: user.email,
+          name: user.username,
+          image: user.image ?? undefined,
+          role: user.role,
+        };
+      },
+    }),
+    CredentialsProvider({
       id: "tlp",
       name: "TLP Google",
       credentials: {
